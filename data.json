@@ -1,7 +1,7 @@
 {
   "app": "Sadguru Debts Ledger",
   "version": 2,
-  "updatedAt": "2026-11-26T14:38:36.718Z",
+  "updatedAt": "2026-11-26T14:40:15.059Z",
   "suggestions": [
     "Xerox",
     "Printout",
@@ -11,6 +11,13 @@
     "Lamination",
     "Scanning"
   ],
-  "customers": [],
+  "customers": [
+    {
+      "id": "cust_1795703931015",
+      "name": "BANK OF BARODA (VIGNESH)",
+      "phone": "",
+      "ledger": []
+    }
+  ],
   "settledArchive": []
 }
