@@ -1,0 +1,16 @@
+{
+  "app": "Sadguru Debts Ledger",
+  "version": 2,
+  "updatedAt": "2026-11-26T00:00:00.000Z",
+  "suggestions": [
+    "Xerox",
+    "Printout",
+    "Framing",
+    "Binding",
+    "Mini Prints",
+    "Lamination",
+    "Scanning"
+  ],
+  "customers": [],
+  "settledArchive": []
+}

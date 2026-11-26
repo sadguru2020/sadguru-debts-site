@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sadguru Debts - Customer Credit Ledger</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- html2canvas for High-Quality PNG Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        glass: {
+                            light: 'rgba(255, 255, 255, 0.65)',
+                            dark: 'rgba(15, 23, 42, 0.75)',
+                            borderLight: 'rgba(255, 255, 255, 0.4)',
+                            borderDark: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+
+        /* Glassmorphic UI utilities */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .dark .glass-panel {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .dark .glass-card {
+            background: rgba(30, 41, 59, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        /* Custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 9999px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: rgba(75, 85, 99, 0.5);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-100 via-sky-50 to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950 text-slate-800 dark:text-slate-100 transition-colors duration-300">
+
+    <!-- Auto-Suggestion Datalist for Descriptions -->
+    <datalist id="descriptionSuggestions">
+        <!-- Dynamically populated via Javascript -->
+    </datalist>
+
+    <div id="app" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 min-h-screen flex flex-col">
+        
+        <!-- Header Bar -->
+        <header class="glass-panel rounded-2xl p-4 mb-6 shadow-xl flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="navigateToHome()">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xl shadow-lg shadow-indigo-500/30">
+                    SD
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">SADGURU DEBTS</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Customer Credit History & Ledger</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <!-- GitHub Repo Sync Indicator -->
+                <button onclick="openGithubModal()" id="ghSyncBtn" class="flex items-center space-x-2 text-xs font-semibold px-3 py-2 rounded-xl bg-slate-200/60 dark:bg-slate-800/60 hover:bg-slate-300/60 dark:hover:bg-slate-700/60 text-slate-700 dark:text-slate-300 transition-all" title="GitHub JSON Sync Settings">
+                    <span id="ghSyncDot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg>
+                    <span id="ghSyncText">GitHub JSON</span>
+                </button>
+
+                <!-- JSON File Management Button -->
+                <button onclick="openJsonModal()" class="flex items-center space-x-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-slate-200/60 dark:bg-slate-800/60 hover:bg-slate-300/60 dark:hover:bg-slate-700/60 text-slate-700 dark:text-slate-300 transition-all" title="Export, Import, or Link Local data.json">
+                    <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path></svg>
+                    <span id="jsonStatusLabel">JSON File</span>
+                </button>
+
+                <!-- Theme Toggle Button -->
+                <button id="themeToggleBtn" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-200/60 dark:bg-slate-800/60 hover:bg-slate-300/60 dark:hover:bg-slate-700/60 text-slate-700 dark:text-slate-300 transition-all" title="Toggle Light/Dark Theme">
+                    <svg id="themeIconSun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                    <svg id="themeIconMoon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- MAIN CONTAINER (DYNAMIC VIEWS) -->
+        <main class="flex-grow">
+            
+            <!-- HOME VIEW: CUSTOMER LIST -->
+            <section id="homeView" class="space-y-6">
+                <!-- Summary & Action Bar -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="glass-panel p-5 rounded-2xl flex flex-col justify-between shadow-lg">
+                        <span class="text-xs font-semibold tracking-wider text-slate-500 dark:text-slate-400 uppercase">Total Outstanding</span>
+                        <div class="text-3xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-2" id="homeTotalAmount">₹0.00</div>
+                    </div>
+                    <div class="glass-panel p-5 rounded-2xl flex flex-col justify-between shadow-lg">
+                        <span class="text-xs font-semibold tracking-wider text-slate-500 dark:text-slate-400 uppercase">Pending Customers / Firms</span>
+                        <div class="text-3xl font-extrabold text-slate-800 dark:text-slate-100 mt-2" id="homeTotalCount">0</div>
+                    </div>
+                    <div class="glass-panel p-5 rounded-2xl flex items-center justify-end shadow-lg">
+                        <button onclick="openCustomerModal()" class="w-full h-full py-3 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center justify-center space-x-2 shadow-lg shadow-indigo-600/30 transition-all">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                            </svg>
+                            <span>Add Person / Firm</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Search & Filters -->
+                <div class="glass-panel p-4 rounded-2xl shadow-lg flex items-center space-x-3">
+                    <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <input type="text" id="searchInput" oninput="renderCustomerList()" placeholder="Search customer or firm name, phone..." class="w-full bg-transparent border-none outline-none text-slate-800 dark:text-slate-100 placeholder-slate-400 font-medium">
+                </div>
+
+                <!-- Customer Grid -->
+                <div id="customerGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- Dynamic rendering -->
+                </div>
+            </section>
+
+            <!-- DETAIL VIEW: CUSTOMER CREDIT HISTORY -->
+            <section id="detailView" class="hidden space-y-6">
+                <!-- Back & Action Bar -->
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <button onclick="navigateToHome()" class="glass-panel px-4 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 font-medium flex items-center space-x-2 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all shadow">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                        <span>Back to List</span>
+                    </button>
+
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button onclick="downloadLedgerPNG()" class="glass-panel px-4 py-2.5 rounded-xl text-emerald-700 dark:text-emerald-400 font-medium flex items-center space-x-2 border-emerald-500/30 hover:bg-emerald-500/10 transition-all shadow">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                            </svg>
+                            <span>Download Statement (PNG)</span>
+                        </button>
+                        <button onclick="confirmClearFullDebt()" class="glass-panel px-4 py-2.5 rounded-xl text-indigo-700 dark:text-indigo-300 font-medium flex items-center space-x-2 border-indigo-500/30 hover:bg-indigo-500/10 transition-all shadow">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span>Clear Full Debt</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Printable Area Wrapper -->
+                <div id="printableArea" class="glass-panel rounded-2xl p-6 shadow-2xl space-y-6">
+                    <!-- Customer Header Summary Card -->
+                    <div class="p-6 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-sky-700 text-white shadow-xl flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <span class="text-xs uppercase tracking-wider text-indigo-200 font-semibold">Customer / Firm Profile</span>
+                            <h2 id="detailCustomerName" class="text-2xl font-bold tracking-tight mt-0.5"></h2>
+                            <p id="detailCustomerPhone" class="text-sm text-indigo-100 font-medium mt-1"></p>
+                        </div>
+                        <div class="bg-white/15 backdrop-blur-md px-6 py-4 rounded-xl border border-white/20 text-right">
+                            <span class="text-xs font-semibold uppercase text-indigo-200 tracking-wider">Total Pending Amount</span>
+                            <div id="detailTotalAmount" class="text-3xl font-black text-white mt-1">₹0.00</div>
+                        </div>
+                    </div>
+
+                    <!-- Add Record Form (Credit / Payment) -->
+                    <div class="glass-card p-5 rounded-xl shadow-lg border border-indigo-500/20">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-4">
+                            Add New Ledger Entry
+                        </h3>
+                        <form id="addCreditForm" onsubmit="handleAddLedgerEntry(event)" class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Entry Type</label>
+                                <select id="entryType" class="w-full px-3 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="CREDIT">New Debt / Bill (+)</option>
+                                    <option value="PAYMENT">Amount Paid (-)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Date</label>
+                                <input type="date" id="creditDate" required class="w-full px-3 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Description / Items</label>
+                                <input type="text" id="creditDesc" list="descriptionSuggestions" placeholder="Xerox, Printout, Bill #104..." required class="w-full px-3 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Amount (₹)</label>
+                                <div class="flex space-x-2">
+                                    <input type="number" id="creditAmount" step="0.01" placeholder="0.00" required class="w-full px-3 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <button type="submit" class="px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition-all shadow-md shadow-indigo-600/20">
+                                        Add
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Ledger Table -->
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-200/50 dark:bg-slate-800/50 text-slate-600 dark:text-slate-300 text-xs font-bold uppercase tracking-wider">
+                                    <th class="p-3.5">Date</th>
+                                    <th class="p-3.5">Description</th>
+                                    <th class="p-3.5">Type</th>
+                                    <th class="p-3.5 text-right">Amount (₹)</th>
+                                    <th class="p-3.5 text-center action-col">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ledgerTableBody" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
+                                <!-- Dynamic rendering -->
+                            </tbody>
+                            <tfoot>
+                                <tr class="bg-indigo-50/50 dark:bg-indigo-950/40 font-bold">
+                                    <td colspan="3" class="p-4 text-right text-slate-700 dark:text-slate-200 uppercase text-xs tracking-wider">Net Balance Pending:</td>
+                                    <td id="tableTotalFooter" class="p-4 text-right text-indigo-600 dark:text-indigo-400 text-base">₹0.00</td>
+                                    <td class="action-col"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="mt-8 text-center text-xs text-slate-500 dark:text-slate-400 py-4">
+            Sadguru Debts Ledger &bull; 100% JSON-Backed Storage (<code class="font-mono">data.json</code>) &bull; GitHub Pages Ready
+        </footer>
+    </div>
+
+    <!-- MODAL 1: ADD/EDIT CUSTOMER -->
+    <div id="customerModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-md rounded-2xl p-6 shadow-2xl relative border border-white/20">
+            <h3 id="customerModalTitle" class="text-lg font-bold text-slate-900 dark:text-white mb-4">Add New Customer or Firm</h3>
+            <form id="customerForm" onsubmit="handleSaveCustomer(event)" class="space-y-4">
+                <input type="hidden" id="modalCustomerId">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Customer / Firm Name</label>
+                    <input type="text" id="modalCustomerName" required placeholder="e.g. Ramesh Kumar / Star Traders" class="w-full px-3 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Phone Number (Optional)</label>
+                    <input type="text" id="modalCustomerPhone" placeholder="e.g. 9876543210" class="w-full px-3 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="flex justify-end space-x-3 pt-2">
+                    <button type="button" onclick="closeCustomerModal()" class="px-4 py-2 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium transition-all">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium shadow-md shadow-indigo-600/30 transition-all">Save Customer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: EDIT LEDGER ENTRY -->
+    <div id="entryEditModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-md rounded-2xl p-6 shadow-2xl relative border border-white/20">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Edit Ledger Entry</h3>
+            <form id="editEntryForm" onsubmit="handleSaveEntryEdit(event)" class="space-y-4">
+                <input type="hidden" id="editEntryId">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Entry Type</label>
+                    <select id="editEntryType" class="w-full px-3 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="CREDIT">New Debt / Bill (+)</option>
+                        <option value="PAYMENT">Amount Paid (-)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Date</label>
+                    <input type="date" id="editEntryDate" required class="w-full px-3 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Description</label>
+                    <input type="text" id="editEntryDesc" list="descriptionSuggestions" required class="w-full px-3 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Amount (₹)</label>
+                    <input type="number" id="editEntryAmount" step="0.01" required class="w-full px-3 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="flex justify-end space-x-3 pt-2">
+                    <button type="button" onclick="closeEntryEditModal()" class="px-4 py-2 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium transition-all">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium shadow-md shadow-indigo-600/30 transition-all">Update Entry</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: JSON FILE BACKUP, RESTORE & DIRECT LOCAL FILE LINK -->
+    <div id="jsonModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-md rounded-2xl p-6 shadow-2xl relative border border-white/20 space-y-5">
+            <div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white">JSON Data Storage (<code class="font-mono text-indigo-600 dark:text-indigo-400">data.json</code>)</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    All customer records, settled history, and item suggestions are stored inside a single <code class="font-mono">data.json</code> file in your Git repository.
+                </p>
+            </div>
+
+            <div class="space-y-3">
+                <!-- Direct Local Disk File Link (Chrome/Edge File System Access API) -->
+                <button onclick="linkLocalJsonFile()" id="linkLocalJsonBtn" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm flex items-center justify-center space-x-2 shadow-lg shadow-emerald-600/20 transition-all">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
+                    <span id="linkLocalJsonText">Link Local data.json (Auto-Save to Disk)</span>
+                </button>
+
+                <button onclick="downloadJsonBackup()" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm flex items-center justify-center space-x-2 shadow-lg shadow-indigo-600/20 transition-all">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    <span>Download data.json</span>
+                </button>
+
+                <label class="w-full py-3 px-4 rounded-xl bg-slate-200/80 dark:bg-slate-800/80 hover:bg-slate-300/80 dark:hover:bg-slate-700/80 text-slate-800 dark:text-slate-200 font-semibold text-sm flex items-center justify-center space-x-2 cursor-pointer transition-all border border-slate-300 dark:border-slate-700">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                    <span>Import / Load from data.json</span>
+                    <input type="file" id="jsonFileInput" accept=".json,application/json" onchange="handleImportJsonFile(event)" class="hidden">
+                </label>
+
+                <button onclick="loadFromRepoJson(true)" class="w-full py-2.5 px-4 rounded-xl bg-slate-200/50 dark:bg-slate-800/50 hover:bg-slate-300/60 dark:hover:bg-slate-700/60 text-slate-700 dark:text-slate-300 font-semibold text-xs flex items-center justify-center space-x-2 border border-slate-300/60 dark:border-slate-700/60 transition-all">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    <span>Reload from Repository ./data.json</span>
+                </button>
+            </div>
+
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 bg-slate-100/70 dark:bg-slate-800/70 p-3 rounded-xl leading-relaxed">
+                <strong>Tip:</strong> Click <em>Link Local data.json</em> to point directly to the <code class="font-mono">data.json</code> file in your Git folder—every edit will overwrite it automatically on disk so you can simply <code class="font-mono">git commit &amp; push</code>.
+            </div>
+
+            <div class="flex justify-end">
+                <button type="button" onclick="closeJsonModal()" class="px-4 py-2 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium transition-all">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: GITHUB DIRECT API SYNC -->
+    <div id="githubModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-lg rounded-2xl p-6 shadow-2xl relative border border-white/20 max-h-[90vh] overflow-y-auto">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Direct GitHub Repository Commit</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+                Automatically commit &amp; push <code class="font-mono text-indigo-600 dark:text-indigo-400">data.json</code> straight to your GitHub repository every time you add, edit, or settle a record.
+            </p>
+
+            <form onsubmit="handleSaveGithubConfig(event)" class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">GitHub Username / Owner</label>
+                        <input type="text" id="ghOwnerInput" placeholder="e.g. divakara-c" class="w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Repository Name</label>
+                        <input type="text" id="ghRepoInput" placeholder="e.g. sadguru-debts" class="w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Branch</label>
+                        <input type="text" id="ghBranchInput" placeholder="main" value="main" class="w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">JSON File Path</label>
+                        <input type="text" id="ghPathInput" placeholder="data.json" value="data.json" class="w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Personal Access Token (Fine-grained or Classic with <code class="font-mono">repo</code> scope)</label>
+                    <input type="password" id="ghTokenInput" placeholder="github_pat_... or ghp_..." class="w-full px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <p class="text-[11px] text-slate-400 mt-1">Stored locally in your browser only—never committed to Git.</p>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200/60 dark:border-slate-800/60">
+                    <div class="flex space-x-2">
+                        <button type="button" onclick="pullFromGithubApi()" class="px-3 py-2 rounded-lg bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-700 dark:text-emerald-300 text-xs font-semibold border border-emerald-500/30 transition-all">Pull from GitHub</button>
+                        <button type="button" onclick="clearGithubConfig()" class="px-3 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-xs font-semibold transition-all">Disconnect</button>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button type="button" onclick="closeGithubModal()" class="px-4 py-2 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium transition-all">Cancel</button>
+                        <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium shadow-md shadow-indigo-600/30 transition-all">Save &amp; Push Now</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- UI TOAST MESSAGE BOX -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold flex items-center space-x-2">
+        <span id="toastMsg">Notification message</span>
+    </div>
+
+    <!-- JAVASCRIPT APPLICATION LOGIC -->
+    <script>
+        // State Keys
+        const STORAGE_KEY_CUSTOMERS = 'sadguru_debts_customers_v2';
+        const STORAGE_KEY_SETTLED = 'sadguru_debts_settled_archive';
+        const STORAGE_KEY_THEME = 'sadguru_debts_theme';
+        const STORAGE_KEY_SUGGESTIONS = 'sadguru_debts_suggestions';
+        const STORAGE_KEY_GITHUB = 'sadguru_debts_github_cfg';
+
+        // Default item suggestions
+        const DEFAULT_SUGGESTIONS = ['Xerox', 'Printout', 'Framing', 'Binding', 'Mini Prints', 'Lamination', 'Scanning'];
+
+        // App State
+        let customers = [];
+        let settledArchive = [];
+        let itemSuggestions = [];
+        let activeCustomerId = null;
+        let localFileHandle = null;
+        let githubConfig = { owner: '', repo: '', branch: 'main', path: 'data.json', token: '' };
+
+        // Initialization
+        window.onload = async function() {
+            initTheme();
+            loadSuggestions();
+            loadGithubConfig();
+            loadData();
+            updateGithubIndicator();
+
+            // Set today's date in form defaults
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('creditDate').value = today;
+
+            // If local storage has no records yet, attempt to hydrate from ./data.json in the repo
+            if (customers.length === 0 && settledArchive.length === 0) {
+                await loadFromRepoJson(false);
+            }
+
+            renderCustomerList();
+        };
+
+        // Theme Handling
+        function initTheme() {
+            const savedTheme = localStorage.getItem(STORAGE_KEY_THEME) || 'light';
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+                document.getElementById('themeIconSun').classList.remove('hidden');
+                document.getElementById('themeIconMoon').classList.add('hidden');
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.getElementById('themeIconMoon').classList.remove('hidden');
+                document.getElementById('themeIconSun').classList.add('hidden');
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
+            document.getElementById('themeIconSun').classList.toggle('hidden', !isDark);
+            document.getElementById('themeIconMoon').classList.toggle('hidden', isDark);
+        }
+
+        // Suggestion Dropdown Handling
+        function loadSuggestions() {
+            const stored = localStorage.getItem(STORAGE_KEY_SUGGESTIONS);
+            if (stored) {
+                try {
+                    itemSuggestions = JSON.parse(stored);
+                } catch (e) {
+                    itemSuggestions = [...DEFAULT_SUGGESTIONS];
+                }
+            } else {
+                itemSuggestions = [...DEFAULT_SUGGESTIONS];
+            }
+            renderSuggestionsDatalist();
+        }
+
+        function addSuggestion(desc) {
+            if (!desc || typeof desc !== 'string') return;
+            const trimmed = desc.trim();
+            if (!trimmed) return;
+
+            const exists = itemSuggestions.some(item => item.toLowerCase() === trimmed.toLowerCase());
+            if (!exists) {
+                itemSuggestions.push(trimmed);
+                localStorage.setItem(STORAGE_KEY_SUGGESTIONS, JSON.stringify(itemSuggestions));
+                renderSuggestionsDatalist();
+            }
+        }
+
+        function renderSuggestionsDatalist() {
+            const datalist = document.getElementById('descriptionSuggestions');
+            datalist.innerHTML = itemSuggestions.map(item => `<option value="${escapeHtml(item)}"></option>`).join('');
+        }
+
+        // Build complete JSON payload storing all site data
+        function buildJsonPayload() {
+            return {
+                app: "Sadguru Debts Ledger",
+                version: 2,
+                updatedAt: new Date().toISOString(),
+                suggestions: itemSuggestions,
+                customers: customers,
+                settledArchive: settledArchive
+            };
+        }
+
+        function applyJsonPayload(parsed) {
+            if (Array.isArray(parsed)) {
+                customers = parsed;
+            } else if (parsed && Array.isArray(parsed.customers)) {
+                customers = parsed.customers;
+                if (Array.isArray(parsed.settledArchive)) {
+                    settledArchive = parsed.settledArchive;
+                    localStorage.setItem(STORAGE_KEY_SETTLED, JSON.stringify(settledArchive));
+                }
+                if (Array.isArray(parsed.suggestions) && parsed.suggestions.length > 0) {
+                    itemSuggestions = parsed.suggestions;
+                    localStorage.setItem(STORAGE_KEY_SUGGESTIONS, JSON.stringify(itemSuggestions));
+                    renderSuggestionsDatalist();
+                }
+            } else {
+                throw new Error("Invalid JSON structure.");
+            }
+            localStorage.setItem(STORAGE_KEY_CUSTOMERS, JSON.stringify(customers));
+        }
+
+        // Data Storage & Sync
+        function loadData() {
+            const raw = localStorage.getItem(STORAGE_KEY_CUSTOMERS);
+            if (raw) {
+                try {
+                    customers = JSON.parse(raw);
+                } catch (e) {
+                    customers = [];
+                }
+            } else {
+                customers = [];
+            }
+
+            const rawSettled = localStorage.getItem(STORAGE_KEY_SETTLED);
+            if (rawSettled) {
+                try {
+                    settledArchive = JSON.parse(rawSettled);
+                } catch (e) {
+                    settledArchive = [];
+                }
+            } else {
+                settledArchive = [];
+            }
+        }
+
+        async function saveData() {
+            localStorage.setItem(STORAGE_KEY_CUSTOMERS, JSON.stringify(customers));
+            localStorage.setItem(STORAGE_KEY_SETTLED, JSON.stringify(settledArchive));
+            await writeToLinkedLocalJson();
+            pushToGithubApi();
+        }
+
+        // Link directly to local data.json file on disk (File System Access API)
+        async function linkLocalJsonFile() {
+            if (!window.showOpenFilePicker) {
+                showToast("Your browser doesn't support direct disk linking—use Download/Import instead.");
+                return;
+            }
+            try {
+                const [handle] = await window.showOpenFilePicker({
+                    types: [{ description: 'JSON Data File', accept: { 'application/json': ['.json'] } }],
+                    multiple: false
+                });
+                localFileHandle = handle;
+                const file = await handle.getFile();
+                const text = await file.text();
+                if (text.trim()) {
+                    const parsed = JSON.parse(text);
+                    applyJsonPayload(parsed);
+                    navigateToHome();
+                } else {
+                    await writeToLinkedLocalJson();
+                }
+                document.getElementById('jsonStatusLabel').innerText = `Linked: ${handle.name}`;
+                document.getElementById('linkLocalJsonText').innerText = `Linked to ${handle.name} (Auto-Saving)`;
+                closeJsonModal();
+                showToast(`Linked to ${handle.name}! All changes auto-save to this JSON file.`);
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    console.error("File link failed:", err);
+                    showToast("Could not link JSON file.");
+                }
+            }
+        }
+
+        async function writeToLinkedLocalJson() {
+            if (!localFileHandle) return;
+            try {
+                const writable = await localFileHandle.createWritable();
+                await writable.write(JSON.stringify(buildJsonPayload(), null, 2));
+                await writable.close();
+            } catch (err) {
+                console.error("Failed writing to linked JSON:", err);
+            }
+        }
+
+        // Repository ./data.json Loader (works on GitHub Pages & HTTP servers)
+        async function loadFromRepoJson(notifyUser = true) {
+            try {
+                const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) {
+                    if (notifyUser) showToast("No ./data.json found in repository.");
+                    return false;
+                }
+                const data = await res.json();
+                applyJsonPayload(data);
+                if (activeCustomerId) {
+                    renderCustomerDetail();
+                } else {
+                    renderCustomerList();
+                }
+                if (notifyUser) showToast("Loaded all records from repository ./data.json!");
+                return true;
+            } catch (err) {
+                if (notifyUser) showToast("Could not fetch ./data.json (requires HTTP/GitHub Pages).");
+                return false;
+            }
+        }
+
+        // Manual JSON Download & Upload
+        function openJsonModal() {
+            document.getElementById('jsonModal').classList.remove('hidden');
+        }
+
+        function closeJsonModal() {
+            document.getElementById('jsonModal').classList.add('hidden');
+        }
+
+        function downloadJsonBackup() {
+            const payload = JSON.stringify(buildJsonPayload(), null, 2);
+            const blob = new Blob([payload], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'data.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Downloaded data.json! Commit it to your Git repo.");
+        }
+
+        function handleImportJsonFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    applyJsonPayload(parsed);
+                    closeJsonModal();
+                    navigateToHome();
+                    showToast("data.json loaded successfully!");
+                } catch (err) {
+                    showToast("Invalid JSON file format.");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // Direct GitHub Contents API Integration
+        function loadGithubConfig() {
+            const saved = localStorage.getItem(STORAGE_KEY_GITHUB);
+            if (saved) {
+                try {
+                    githubConfig = { ...githubConfig, ...JSON.parse(saved) };
+                } catch (e) {}
+            }
+        }
+
+        function isGithubConfigured() {
+            return Boolean(githubConfig.owner && githubConfig.repo && githubConfig.token);
+        }
+
+        function updateGithubIndicator(status) {
+            const dot = document.getElementById('ghSyncDot');
+            const text = document.getElementById('ghSyncText');
+
+            if (!isGithubConfigured()) {
+                dot.className = "w-2.5 h-2.5 rounded-full bg-slate-400";
+                text.innerText = "GitHub JSON";
+            } else if (status === 'syncing') {
+                dot.className = "w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse";
+                text.innerText = "Pushing...";
+            } else if (status === 'error') {
+                dot.className = "w-2.5 h-2.5 rounded-full bg-red-500";
+                text.innerText = "Git Push Failed";
+            } else {
+                dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
+                text.innerText = "Git Synced";
+            }
+        }
+
+        function openGithubModal() {
+            document.getElementById('ghOwnerInput').value = githubConfig.owner || '';
+            document.getElementById('ghRepoInput').value = githubConfig.repo || '';
+            document.getElementById('ghBranchInput').value = githubConfig.branch || 'main';
+            document.getElementById('ghPathInput').value = githubConfig.path || 'data.json';
+            document.getElementById('ghTokenInput').value = githubConfig.token || '';
+            document.getElementById('githubModal').classList.remove('hidden');
+        }
+
+        function closeGithubModal() {
+            document.getElementById('githubModal').classList.add('hidden');
+        }
+
+        function handleSaveGithubConfig(e) {
+            e.preventDefault();
+            githubConfig = {
+                owner: document.getElementById('ghOwnerInput').value.trim(),
+                repo: document.getElementById('ghRepoInput').value.trim(),
+                branch: document.getElementById('ghBranchInput').value.trim() || 'main',
+                path: document.getElementById('ghPathInput').value.trim() || 'data.json',
+                token: document.getElementById('ghTokenInput').value.trim()
+            };
+            localStorage.setItem(STORAGE_KEY_GITHUB, JSON.stringify(githubConfig));
+            closeGithubModal();
+            pushToGithubApi(true);
+        }
+
+        function clearGithubConfig() {
+            githubConfig = { owner: '', repo: '', branch: 'main', path: 'data.json', token: '' };
+            localStorage.removeItem(STORAGE_KEY_GITHUB);
+            updateGithubIndicator();
+            closeGithubModal();
+            showToast("GitHub sync disconnected.");
+        }
+
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let binary = '';
+            for (let i = 0; i < bytes.byteLength; i++) {
+                binary += String.fromCharCode(bytes[i]);
+            }
+            return btoa(binary);
+        }
+
+        function base64ToUtf8(b64) {
+            const binary = atob(b64.replace(/\s/g, ''));
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            return new TextDecoder().decode(bytes);
+        }
+
+        async function pushToGithubApi(notifySuccess = false) {
+            if (!isGithubConfigured()) {
+                updateGithubIndicator();
+                return;
+            }
+
+            updateGithubIndicator('syncing');
+            const apiUrl = `https://api.github.com/repos/${encodeURIComponent(githubConfig.owner)}/${encodeURIComponent(githubConfig.repo)}/contents/${githubConfig.path}`;
+            const headers = {
+                'Authorization': `Bearer ${githubConfig.token}`,
+                'Accept': 'application/vnd.github+json',
+                'Content-Type': 'application/json'
+            };
+
+            try {
+                // 1. Fetch current SHA if file already exists
+                let sha = null;
+                const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(githubConfig.branch)}`, { headers });
+                if (getRes.ok) {
+                    const existing = await getRes.json();
+                    sha = existing.sha;
+                }
+
+                // 2. Commit updated data.json
+                const jsonString = JSON.stringify(buildJsonPayload(), null, 2);
+                const body = {
+                    message: `Update Sadguru Debts ledger (${new Date().toLocaleString('en-IN')})`,
+                    content: utf8ToBase64(jsonString),
+                    branch: githubConfig.branch
+                };
+                if (sha) body.sha = sha;
+
+                const putRes = await fetch(apiUrl, {
+                    method: 'PUT',
+                    headers,
+                    body: JSON.stringify(body)
+                });
+
+                if (!putRes.ok) {
+                    throw new Error(`GitHub API HTTP ${putRes.status}`);
+                }
+
+                updateGithubIndicator('synced');
+                if (notifySuccess) showToast("Committed & pushed data.json to GitHub!");
+            } catch (err) {
+                console.error("GitHub push failed:", err);
+                updateGithubIndicator('error');
+                if (notifySuccess) showToast("GitHub push failed. Check repo name, branch, and token permissions.");
+            }
+        }
+
+        async function pullFromGithubApi() {
+            if (!isGithubConfigured()) {
+                showToast("Enter your GitHub repo details and token first.");
+                return;
+            }
+            updateGithubIndicator('syncing');
+            const apiUrl = `https://api.github.com/repos/${encodeURIComponent(githubConfig.owner)}/${encodeURIComponent(githubConfig.repo)}/contents/${githubConfig.path}?ref=${encodeURIComponent(githubConfig.branch)}`;
+            try {
+                const res = await fetch(apiUrl, {
+                    headers: {
+                        'Authorization': `Bearer ${githubConfig.token}`,
+                        'Accept': 'application/vnd.github+json'
+                    },
+                    cache: 'no-store'
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const fileData = await res.json();
+                const decoded = JSON.parse(base64ToUtf8(fileData.content));
+                applyJsonPayload(decoded);
+                updateGithubIndicator('synced');
+                closeGithubModal();
+                navigateToHome();
+                showToast("Pulled latest data.json from GitHub!");
+            } catch (err) {
+                console.error("GitHub pull failed:", err);
+                updateGithubIndicator('error');
+                showToast("Failed to pull from GitHub. Verify file exists in repo.");
+            }
+        }
+
+        // View Navigation
+        function navigateToHome() {
+            activeCustomerId = null;
+            document.getElementById('homeView').classList.remove('hidden');
+            document.getElementById('detailView').classList.add('hidden');
+            renderCustomerList();
+        }
+
+        function openCustomerDetail(id) {
+            activeCustomerId = id;
+            document.getElementById('homeView').classList.add('hidden');
+            document.getElementById('detailView').classList.remove('hidden');
+            renderCustomerDetail();
+        }
+
+        // Customer Calculations
+        function getCustomerBalance(customer) {
+            return customer.ledger.reduce((total, item) => {
+                const amt = parseFloat(item.amount) || 0;
+                return item.type === 'PAYMENT' ? total - amt : total + amt;
+            }, 0);
+        }
+
+        // Render Home List
+        function renderCustomerList() {
+            const query = (document.getElementById('searchInput').value || '').toLowerCase();
+            const grid = document.getElementById('customerGrid');
+            grid.innerHTML = '';
+
+            let overallTotal = 0;
+            let filteredCount = 0;
+
+            customers.forEach(customer => {
+                const pendingBalance = getCustomerBalance(customer);
+                overallTotal += pendingBalance;
+
+                const nameMatch = customer.name.toLowerCase().includes(query);
+                const phoneMatch = (customer.phone || '').toLowerCase().includes(query);
+                if (!nameMatch && !phoneMatch) return;
+
+                filteredCount++;
+
+                const card = document.createElement('div');
+                card.className = "glass-card p-5 rounded-2xl shadow-md hover:shadow-xl transition-all border border-slate-200/50 dark:border-slate-800/50 flex flex-col justify-between group";
+                
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h3 class="font-bold text-lg text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors cursor-pointer" onclick="openCustomerDetail('${customer.id}')">${escapeHtml(customer.name)}</h3>
+                                ${customer.phone ? `<p class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(customer.phone)}</p>` : ''}
+                            </div>
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${pendingBalance > 0 ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20' : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'}">
+                                ${pendingBalance > 0 ? 'Pending' : 'Settled'}
+                            </span>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-200/60 dark:border-slate-800/60">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Due</span>
+                            <div class="text-2xl font-black ${pendingBalance > 0 ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400'} mt-0.5">
+                                ₹${pendingBalance.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 pt-3 flex items-center justify-between text-xs border-t border-slate-200/40 dark:border-slate-800/40">
+                        <button onclick="openCustomerDetail('${customer.id}')" class="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+                            View Ledger (${customer.ledger.length}) &rarr;
+                        </button>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="openCustomerModal('${customer.id}')" title="Edit Customer Details" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                            </button>
+                            <button onclick="confirmDeleteCustomer('${customer.id}')" title="Delete Record" class="p-1.5 rounded-lg text-red-500 hover:bg-red-500/10 transition-all">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            if (filteredCount === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12 glass-panel rounded-2xl">
+                        <p class="text-slate-500 dark:text-slate-400 font-medium">No customer credit records found.</p>
+                        <button onclick="openCustomerModal()" class="mt-3 px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition-all">
+                            + Add Person or Firm
+                        </button>
+                    </div>
+                `;
+            }
+
+            document.getElementById('homeTotalAmount').innerText = `₹${overallTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+            document.getElementById('homeTotalCount').innerText = filteredCount;
+        }
+
+        // Render Customer Detail Ledger
+        function renderCustomerDetail() {
+            const customer = customers.find(c => c.id === activeCustomerId);
+            if (!customer) {
+                navigateToHome();
+                return;
+            }
+
+            document.getElementById('detailCustomerName').innerText = customer.name;
+            document.getElementById('detailCustomerPhone').innerText = customer.phone ? `Phone: ${customer.phone}` : 'Phone: N/A';
+
+            const tbody = document.getElementById('ledgerTableBody');
+            tbody.innerHTML = '';
+
+            let totalPending = 0;
+
+            customer.ledger.forEach((entry) => {
+                const amountVal = parseFloat(entry.amount) || 0;
+                const isPayment = entry.type === 'PAYMENT';
+
+                if (isPayment) {
+                    totalPending -= amountVal;
+                } else {
+                    totalPending += amountVal;
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-100/50 dark:hover:bg-slate-800/40 transition-colors";
+                tr.innerHTML = `
+                    <td class="p-3.5 text-slate-700 dark:text-slate-300 font-medium whitespace-nowrap">${entry.date}</td>
+                    <td class="p-3.5 text-slate-900 dark:text-slate-100 font-semibold">${escapeHtml(entry.desc)}</td>
+                    <td class="p-3.5">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isPayment ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/20'}">
+                            ${isPayment ? 'PAYMENT (-)' : 'CREDIT (+)'}
+                        </span>
+                    </td>
+                    <td class="p-3.5 text-right font-bold ${isPayment ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-slate-100'} whitespace-nowrap">
+                        ${isPayment ? '-' : '+'}₹${amountVal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    </td>
+                    <td class="p-3.5 text-center action-col whitespace-nowrap">
+                        <div class="flex items-center justify-center space-x-1">
+                            <button onclick="openEntryEditModal('${entry.id}')" title="Edit Entry" class="p-1 rounded text-slate-500 hover:text-indigo-600 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                            </button>
+                            <button onclick="deleteLedgerEntry('${entry.id}')" title="Delete Entry" class="p-1 rounded text-red-400 hover:text-red-600 hover:bg-red-500/10 transition-all">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            if (customer.ledger.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center py-8 text-slate-400">No transactions recorded yet for this customer.</td>
+                    </tr>
+                `;
+            }
+
+            document.getElementById('detailTotalAmount').innerText = `₹${totalPending.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+            document.getElementById('tableTotalFooter').innerText = `₹${totalPending.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+        }
+
+        // Add New Ledger Entry (Credit or Payment)
+        async function handleAddLedgerEntry(e) {
+            e.preventDefault();
+            if (!activeCustomerId) return;
+
+            const type = document.getElementById('entryType').value;
+            const date = document.getElementById('creditDate').value;
+            const desc = document.getElementById('creditDesc').value.trim();
+            const amount = parseFloat(document.getElementById('creditAmount').value);
+
+            if (!desc || isNaN(amount) || amount <= 0) {
+                showToast("Please enter a valid description and positive amount.");
+                return;
+            }
+
+            addSuggestion(desc);
+
+            const customer = customers.find(c => c.id === activeCustomerId);
+            if (customer) {
+                customer.ledger.push({
+                    id: 'entry_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+                    type: type,
+                    date: date,
+                    desc: desc,
+                    amount: amount
+                });
+                await saveData();
+                renderCustomerDetail();
+
+                document.getElementById('creditDesc').value = '';
+                document.getElementById('creditAmount').value = '';
+                showToast(type === 'PAYMENT' ? "Payment recorded!" : "Credit entry added!");
+            }
+        }
+
+        // Edit Entry Modal Logic
+        function openEntryEditModal(entryId) {
+            const customer = customers.find(c => c.id === activeCustomerId);
+            if (!customer) return;
+
+            const entry = customer.ledger.find(e => e.id === entryId);
+            if (!entry) return;
+
+            document.getElementById('editEntryId').value = entry.id;
+            document.getElementById('editEntryType').value = entry.type || 'CREDIT';
+            document.getElementById('editEntryDate').value = entry.date;
+            document.getElementById('editEntryDesc').value = entry.desc;
+            document.getElementById('editEntryAmount').value = entry.amount;
+
+            document.getElementById('entryEditModal').classList.remove('hidden');
+        }
+
+        function closeEntryEditModal() {
+            document.getElementById('entryEditModal').classList.add('hidden');
+        }
+
+        async function handleSaveEntryEdit(e) {
+            e.preventDefault();
+            const customer = customers.find(c => c.id === activeCustomerId);
+            if (!customer) return;
+
+            const entryId = document.getElementById('editEntryId').value;
+            const entry = customer.ledger.find(e => e.id === entryId);
+            if (!entry) return;
+
+            const newDesc = document.getElementById('editEntryDesc').value.trim();
+            const newAmount = parseFloat(document.getElementById('editEntryAmount').value);
+
+            if (!newDesc || isNaN(newAmount) || newAmount <= 0) {
+                showToast("Please enter a valid description and positive amount.");
+                return;
+            }
+
+            addSuggestion(newDesc);
+
+            entry.type = document.getElementById('editEntryType').value;
+            entry.date = document.getElementById('editEntryDate').value;
+            entry.desc = newDesc;
+            entry.amount = newAmount;
+
+            await saveData();
+            closeEntryEditModal();
+            renderCustomerDetail();
+            showToast("Ledger entry updated successfully.");
+        }
+
+        // Delete Single Entry
+        async function deleteLedgerEntry(entryId) {
+            const customer = customers.find(c => c.id === activeCustomerId);
+            if (!customer) return;
+
+            customer.ledger = customer.ledger.filter(item => item.id !== entryId);
+            await saveData();
+            renderCustomerDetail();
+            showToast("Entry removed.");
+        }
+
+        // Clear Full Debt Option (archives full history into data.json's settledArchive before removing from active list)
+        async function confirmClearFullDebt() {
+            const customer = customers.find(c => c.id === activeCustomerId);
+            if (!customer) return;
+
+            const currentBalance = getCustomerBalance(customer);
+
+            if (currentBalance <= 0) {
+                showToast("Customer has no pending balance to clear.");
+                return;
+            }
+
+            const isConfirmed = window.confirm(`Clear full debt of ₹${currentBalance.toFixed(2)} for ${customer.name}? This will record a full settlement payment and archive the record inside data.json.`);
+            
+            if (isConfirmed) {
+                const today = new Date().toISOString().split('T')[0];
+                customer.ledger.push({
+                    id: 'entry_' + Date.now(),
+                    type: 'PAYMENT',
+                    date: today,
+                    desc: 'Full Debt Settlement Payment',
+                    amount: currentBalance
+                });
+
+                settledArchive.push({
+                    ...customer,
+                    settledAt: new Date().toISOString()
+                });
+
+                customers = customers.filter(c => c.id !== activeCustomerId);
+                await saveData();
+                showToast(`Full debt cleared and archived in data.json for ${customer.name}!`);
+                navigateToHome();
+            }
+        }
+
+        // Customer Modal Add/Edit
+        function openCustomerModal(id = null) {
+            const modal = document.getElementById('customerModal');
+            const title = document.getElementById('customerModalTitle');
+
+            if (id) {
+                const cust = customers.find(c => c.id === id);
+                if (!cust) return;
+                title.innerText = "Edit Customer / Firm Details";
+                document.getElementById('modalCustomerId').value = cust.id;
+                document.getElementById('modalCustomerName').value = cust.name;
+                document.getElementById('modalCustomerPhone').value = cust.phone || '';
+            } else {
+                title.innerText = "Add New Customer or Firm";
+                document.getElementById('modalCustomerId').value = '';
+                document.getElementById('modalCustomerName').value = '';
+                document.getElementById('modalCustomerPhone').value = '';
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeCustomerModal() {
+            document.getElementById('customerModal').classList.add('hidden');
+        }
+
+        async function handleSaveCustomer(e) {
+            e.preventDefault();
+            const id = document.getElementById('modalCustomerId').value;
+            const name = document.getElementById('modalCustomerName').value.trim();
+            const phone = document.getElementById('modalCustomerPhone').value.trim();
+
+            if (!name) return;
+
+            if (id) {
+                const cust = customers.find(c => c.id === id);
+                if (cust) {
+                    cust.name = name;
+                    cust.phone = phone;
+                }
+            } else {
+                customers.push({
+                    id: 'cust_' + Date.now(),
+                    name: name,
+                    phone: phone,
+                    ledger: []
+                });
+            }
+
+            await saveData();
+            closeCustomerModal();
+            renderCustomerList();
+            showToast("Customer details saved!");
+        }
+
+        async function confirmDeleteCustomer(id) {
+            const cust = customers.find(c => c.id === id);
+            if (!cust) return;
+
+            if (window.confirm(`Are you sure you want to delete ${cust.name}? This action cannot be undone.`)) {
+                customers = customers.filter(c => c.id !== id);
+                await saveData();
+                renderCustomerList();
+                showToast("Customer record deleted.");
+            }
+        }
+
+        // High Quality PNG Download
+        function downloadLedgerPNG() {
+            const printable = document.getElementById('printableArea');
+            showToast("Generating High Quality Statement PNG...");
+
+            const actionCols = printable.querySelectorAll('.action-col');
+            actionCols.forEach(col => col.style.display = 'none');
+
+            html2canvas(printable, {
+                scale: 3,
+                useCORS: true,
+                backgroundColor: document.documentElement.classList.contains('dark') ? '#0f172a' : '#f8fafc'
+            }).then(canvas => {
+                actionCols.forEach(col => col.style.display = '');
+
+                const link = document.createElement('a');
+                const cust = customers.find(c => c.id === activeCustomerId);
+                const safeName = (cust ? cust.name : 'Ledger').replace(/[^a-z0-9]/gi, '_');
+                link.download = `Sadguru_Debts_${safeName}_${new Date().toISOString().split('T')[0]}.png`;
+                link.href = canvas.toDataURL('image/png', 1.0);
+                link.click();
+
+                showToast("PNG Statement Downloaded!");
+            }).catch(err => {
+                actionCols.forEach(col => col.style.display = '');
+                console.error("Export PNG failed:", err);
+                showToast("Export failed. Please try again.");
+            });
+        }
+
+        // Utility: HTML Sanitizer
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Utility: Toast Messages
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
